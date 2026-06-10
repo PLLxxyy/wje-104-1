@@ -13,6 +13,7 @@ export const Gallery = (): JSX.Element => {
   const navigate = useNavigate();
   const artworks = useArtworkStore((state) => state.artworks);
   const deleteArtwork = useArtworkStore((state) => state.deleteArtwork);
+  const duplicateArtwork = useArtworkStore((state) => state.duplicateArtwork);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | undefined>();
   const sortedArtworks = useMemo(
     () => [...artworks].sort((left, right) => dayjs(right.updatedAt).valueOf() - dayjs(left.updatedAt).valueOf()),
@@ -23,6 +24,13 @@ export const Gallery = (): JSX.Element => {
     if (pendingDeleteId) {
       deleteArtwork(pendingDeleteId);
       setPendingDeleteId(undefined);
+    }
+  };
+
+  const handleDuplicate = (artworkId: string): void => {
+    const duplicated = duplicateArtwork(artworkId);
+    if (duplicated) {
+      navigate(`${ROUTES.editor}/${duplicated.id}`);
     }
   };
 
@@ -47,6 +55,7 @@ export const Gallery = (): JSX.Element => {
             artwork={artwork}
             onEdit={(artworkId) => navigate(`${ROUTES.editor}/${artworkId}`)}
             onDelete={setPendingDeleteId}
+            onDuplicate={handleDuplicate}
           />
         ))}
       </section>

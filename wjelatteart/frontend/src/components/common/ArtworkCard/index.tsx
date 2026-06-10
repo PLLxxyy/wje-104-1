@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { Edit3, Trash2 } from "lucide-react";
+import { Copy, Edit3, Trash2 } from "lucide-react";
 import { Artwork } from "../../../types/artwork";
 import styles from "./styles.module.css";
 
@@ -7,9 +7,10 @@ interface ArtworkCardProps {
   artwork: Artwork;
   onEdit: (artworkId: string) => void;
   onDelete?: (artworkId: string) => void;
+  onDuplicate?: (artworkId: string) => void;
 }
 
-export const ArtworkCard = ({ artwork, onEdit, onDelete }: ArtworkCardProps): JSX.Element => (
+export const ArtworkCard = ({ artwork, onEdit, onDelete, onDuplicate }: ArtworkCardProps): JSX.Element => (
   <article className={styles.card}>
     <button
       className={styles.previewButton}
@@ -29,6 +30,12 @@ export const ArtworkCard = ({ artwork, onEdit, onDelete }: ArtworkCardProps): JS
           <Edit3 size={16} aria-hidden="true" />
           编辑
         </button>
+        {onDuplicate ? (
+          <button type="button" onClick={() => onDuplicate(artwork.id)}>
+            <Copy size={16} aria-hidden="true" />
+            复制
+          </button>
+        ) : null}
         {onDelete ? (
           <button className={styles.deleteButton} type="button" onClick={() => onDelete(artwork.id)}>
             <Trash2 size={16} aria-hidden="true" />

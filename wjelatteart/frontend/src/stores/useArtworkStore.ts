@@ -17,6 +17,7 @@ interface ArtworkState {
   lastError?: string;
   saveArtwork: (artwork: Artwork) => boolean;
   deleteArtwork: (artworkId: string) => boolean;
+  duplicateArtwork: (artworkId: string) => Artwork | undefined;
   getArtworkById: (artworkId: string) => Artwork | undefined;
   clearError: () => void;
 }
@@ -126,6 +127,26 @@ export const useArtworkStore = create<ArtworkState>((set, get) => ({
     const persisted = persistArtworks(nextArtworks);
     set(persisted);
     return persisted.lastError === undefined;
+  },
+  duplicateArtwork: (artworkId: string): Artwork | undefined => {
+    const source = get().artworks.find((artwork) => artwork.id === artworkId);
+    if (!source) {
+      return undefined;
+    }
+    const now = dayjs().toISOString();
+    const layers = cloneLayers(source.layers, true);
+    const duplicate: Artwork = {
+      id: uuidv4(),
+      name: `${source.name} 副本`,
+      layers,
+      thumbnail: safeThumbnail(layers, source.thumbnail),
+      createdAt: now,
+      updatedAt: now
+    };
+    const nextArtworks = [duplicate, ...get().artworks];
+    const persisted = persistArtworks(nextArtworks);
+    set(persisted);
+    return persisted.lastError === undefined ? duplicate : undefined;
   },
   getArtworkById: (artworkId: string): Artwork | undefined =>
     get().artworks.find((artwork) => artwork.id === artworkId),
