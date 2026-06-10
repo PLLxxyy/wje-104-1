@@ -144,9 +144,13 @@ export const useArtworkStore = create<ArtworkState>((set, get) => ({
       updatedAt: now
     };
     const nextArtworks = [duplicate, ...get().artworks];
-    const persisted = persistArtworks(nextArtworks);
-    set(persisted);
-    return persisted.lastError === undefined ? duplicate : undefined;
+    const writeResult = storage.setItem(STORAGE_KEYS.artworks, nextArtworks);
+    if (!writeResult.ok) {
+      set({ lastError: writeResult.error });
+      return undefined;
+    }
+    set({ artworks: nextArtworks, lastError: undefined });
+    return duplicate;
   },
   getArtworkById: (artworkId: string): Artwork | undefined =>
     get().artworks.find((artwork) => artwork.id === artworkId),
